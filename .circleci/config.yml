@@ -2,14 +2,19 @@
 # It specifies the version of the configuration file and includes the 'node' orb.
 version: 2.1
 orbs:
-  node: circleci/node@5.1.0
+  node: circleci/node@7.3.0
   win: circleci/windows@5.0
 
 jobs:
   build_ubuntu:
-    executor: node/default
+    executor:
+      name: node/default
+      tag: "26.14.0"
     steps:
       - checkout
+      - run:
+          name: Verify Node.js version
+          command: test "$(node --version)" = "v26.14.0"
       - run:
           name: Install dependencies
           command: |
@@ -28,12 +33,19 @@ jobs:
           path: /tmp/artifacts
 
   build_windows:
-    executor: win/server-2022
+    executor:
+      name: win/server-2022
+      shell: bash.exe
     steps:
       - add_ssh_keys:
           fingerprints:
             - "0c:00:02:6a:04:3b:77:b2:c8:6d:90:4c:59:a4:47:bf"
       - checkout
+      - node/install:
+          node-version: "26.14.0"
+      - run:
+          name: Verify Node.js version
+          command: test "$(node --version)" = "v26.14.0"
       - run:
           name: Setting Github Name and Email
           command: |
@@ -47,6 +59,7 @@ jobs:
           command: npm run make --platform=windows
       - run:
           name: Move exe files to artifacts directory
+          shell: powershell.exe -ExecutionPolicy Bypass
           command: |
             mkdir C:\tmp\artifacts
             mv C:\Users\circleci\project\out\make\* C:\tmp\artifacts
@@ -58,6 +71,11 @@ jobs:
       xcode: 26.2.0
     steps:
       - checkout
+      - node/install:
+          node-version: "26.14.0"
+      - run:
+          name: Verify Node.js version
+          command: test "$(node --version)" = "v26.14.0"
       - run:
           name: Install dependencies
           command: npm install

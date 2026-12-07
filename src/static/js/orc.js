@@ -29,13 +29,23 @@ async function handleDrop(e) {
 }
 
 async function recognizeImage(file) {
-  const pic_url = URL.createObjectURL(file);
+  const picUrl = URL.createObjectURL(file);
+  let worker;
 
-  // 识别图片
-  const {
-    data: { text },
-  } = await Tesseract.recognize(pic_url, "chi_sim");
+  try {
+    worker = await Tesseract.createWorker("chi_sim");
+    const {
+      data: { text },
+    } = await worker.recognize(picUrl);
 
-  // 修改 text_result 的文字
-  document.getElementById("text_result").innerHTML = text;
+    document.getElementById("text_result").textContent = text;
+  } finally {
+    try {
+      URL.revokeObjectURL(picUrl);
+    } finally {
+      if (worker) {
+        await worker.terminate();
+      }
+    }
+  }
 }
